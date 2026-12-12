@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BALAP AYAM CERDAS — Game Edukasi 3 Pemain</title>
+<meta name="description" content="Game balap ayam edukasi untuk 3 siswa bersamaan, kelas 1-6 SD. Jawab soal, ayam melompat dan berlari menuju finis!">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--p1:#1e88e5;--p2:#e53935;--p3:#f9a825;--ink:#26306b}
+html,body{height:100%}
+body{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',system-ui,Arial,sans-serif;color:var(--ink);overflow-x:hidden;
+background:linear-gradient(180deg,#4fc3f7 0%,#81d4fa 34%,#c8e6c9 72%,#a5d6a7 100%)}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cloud{position:absolute;font-size:54px;opacity:.92;animation:drift 30s linear infinite}
+@keyframes drift{from{transform:translateX(-16vw)}to{transform:translateX(116vw)}}
+.sun{position:absolute;right:4vw;top:3vh;font-size:76px;animation:spin 26s linear infinite;filter:drop-shadow(0 0 22px #ffeb3b)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:10px;min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;gap:12px;flex:1;animation:pop .35s ease}
+.screen.on{display:flex}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo{text-align:center;margin-top:1vh}
+.logo .t1{font-size:clamp(36px,8vw,82px);font-weight:900;line-height:1;letter-spacing:1px;
+background:linear-gradient(90deg,#e65100,#f9a825,#43a047,#1e88e5,#8e24aa);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 4px 0 rgba(255,255,255,.95)) drop-shadow(0 9px 15px rgba(38,48,107,.35))}
+.logo .t2{font-size:clamp(14px,3vw,25px);font-weight:900;color:#fff;text-shadow:0 2px 0 #2e7d32,0 4px 10px rgba(0,0,0,.3);letter-spacing:3px}
+.hero-chickens{text-align:center;font-size:clamp(48px,10vw,92px);line-height:1.1}
+.hero-chickens span{display:inline-block;animation:runbob .55s ease-in-out infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+.hero-chickens span:nth-child(2){animation-delay:.15s}.hero-chickens span:nth-child(3){animation-delay:.3s}
+@keyframes runbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+.panel{background:rgba(255,255,255,.94);border:4px solid #fff;border-radius:24px;box-shadow:0 10px 0 rgba(38,48,107,.16),0 18px 34px rgba(38,48,107,.24);padding:16px}
+h2.sec{font-size:clamp(19px,3.4vw,28px);font-weight:900;text-align:center}
+.sub{text-align:center;font-weight:800;color:#5b67a8}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:18px;padding:13px 22px;font-size:clamp(16px,2.6vw,22px);
+color:#fff;background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 6px 0 #1b5e20,0 12px 20px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-2px) scale(1.02)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1b5e20}
+.btn.big{font-size:clamp(22px,4.5vw,34px);padding:17px 42px;border-radius:26px;background:linear-gradient(180deg,#ffb300,#fb8c00);box-shadow:0 8px 0 #e65100,0 16px 26px rgba(0,0,0,.3)}
+.btn.purple{background:linear-gradient(180deg,#9575cd,#5e35b1);box-shadow:0 6px 0 #311b92}
+.btn.grey{background:linear-gradient(180deg,#90a4ae,#546e7a);box-shadow:0 6px 0 #37474f}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.chip{border:3px solid #cfd8ff;background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #b9c4f5;transition:.1s}
+.chip:hover{transform:translateY(-2px)}.chip.sel{background:linear-gradient(180deg,#fb8c00,#e65100);color:#fff;border-color:#fff;box-shadow:0 4px 0 #bf360c}
+.grid{display:grid;gap:12px}
+.cats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cat{border:4px solid #fff;border-radius:22px;padding:13px 8px;text-align:center;cursor:pointer;color:#fff;font-family:inherit;
+box-shadow:0 7px 0 rgba(38,48,107,.32),0 14px 22px rgba(38,48,107,.24);transition:.12s}
+.cat:hover{transform:translateY(-4px) rotate(-1deg)}.cat.sel{outline:5px solid #fff176;transform:scale(1.04)}
+.cat .ic{font-size:42px;display:block}.cat b{font-size:17px;display:block}.cat small{font-weight:800;opacity:.94}
+.players3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pcard{border-radius:26px;padding:15px;color:#fff;border:4px solid #fff;box-shadow:0 9px 0 rgba(38,48,107,.32);text-align:center}
+.pcard h3{font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pcard .chick{font-size:66px;line-height:1.1;display:inline-block;animation:runbob .6s ease-in-out infinite}
+.pcard input{width:100%;font-family:inherit;font-size:20px;font-weight:900;text-align:center;border:none;border-radius:14px;padding:10px;margin:8px 0;color:var(--ink)}
+.pcard .keys{font-weight:800;font-size:13px;background:rgba(0,0,0,.22);border-radius:12px;padding:7px;line-height:1.5}
+.topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.iconbtn{border:3px solid #fff;background:rgba(255,255,255,.93);border-radius:16px;font-size:18px;padding:7px 13px;cursor:pointer;font-family:inherit;font-weight:900;color:var(--ink);box-shadow:0 4px 0 rgba(38,48,107,.3)}
+.iconbtn:active{transform:translateY(3px);box-shadow:none}
+input[type=range]{accent-color:#fb8c00;width:105px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hcard{border-radius:20px;color:#fff;padding:8px 12px;border:3px solid #fff;box-shadow:0 6px 0 rgba(38,48,107,.32);position:relative;overflow:hidden}
+.hcard .nm{font-weight:900;font-size:clamp(14px,2.4vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard .sc{font-size:clamp(20px,4vw,31px);font-weight:900;line-height:1.05}
+.hcard .meta{font-size:13px;font-weight:800}
+.hcard .rank{position:absolute;right:8px;top:6px;font-size:24px}
+.bar{height:10px;background:rgba(0,0,0,.28);border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#fff176,#ffb300);border-radius:99px;transition:width .35s}
+/* ===== LINTASAN BALAP ===== */
+#track{border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 0 rgba(38,48,107,.2),0 18px 34px rgba(38,48,107,.3);
+background:linear-gradient(180deg,#b3e5fc 0%,#e1f5fe 30%,#c5e1a5 31%,#aed581 100%)}
+.lane{position:relative;height:132px;border-bottom:5px dashed rgba(255,255,255,.85);overflow:hidden}
+.lane:last-child{border-bottom:none}
+.lane .ground{position:absolute;left:0;right:0;bottom:0;height:34px;
+background:repeating-linear-gradient(90deg,#8d6e63 0 46px,#795548 46px 92px);animation:groundmove .45s linear infinite;opacity:.95}
+@keyframes groundmove{from{background-position:0 0}to{background-position:-92px 0}}
+.lane .grass{position:absolute;left:0;right:0;bottom:30px;height:16px;
+background:repeating-linear-gradient(90deg,#66bb6a 0 30px,#43a047 30px 60px);animation:groundmove .45s linear infinite}
+.lane .scenery{position:absolute;bottom:38px;font-size:34px;white-space:nowrap;animation:scenemove 7s linear infinite;opacity:.95}
+@keyframes scenemove{from{transform:translateX(105vw)}to{transform:translateX(-60vw)}}
+.lane .tag{position:absolute;left:8px;top:6px;z-index:6;color:#fff;font-weight:900;font-size:14px;padding:3px 12px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.lane .finish{position:absolute;right:14px;top:0;bottom:0;width:26px;z-index:3;
+background:repeating-conic-gradient(#26306b 0% 25%,#fff 0% 50%) 0 0/26px 26px;opacity:.9;border-left:4px solid #fff;border-right:4px solid #fff}
+.lane .finish-flag{position:absolute;right:2px;top:2px;font-size:30px;z-index:4}
+.chicken{position:absolute;bottom:26px;z-index:5;width:86px;height:86px;margin-left:-43px;will-change:left,transform;text-align:center}
+.chicken .body{font-size:68px;line-height:1;display:block;transform:scaleX(-1);filter:drop-shadow(0 7px 5px rgba(0,0,0,.3))}
+.chicken .scarf{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:24px;z-index:2}
+.chicken .legs{font-size:19px;line-height:.7;display:block;animation:legs .22s steps(2) infinite}
+@keyframes legs{0%{transform:translateX(-3px)}100%{transform:translateX(3px)}}
+.chicken.running .body{animation:chickrun .34s ease-in-out infinite}
+@keyframes chickrun{0%,100%{transform:scaleX(-1) translateY(0) rotate(-2deg)}50%{transform:scaleX(-1) translateY(-7px) rotate(2deg)}}
+.chicken.stumble{animation:stumble .7s ease}
+@keyframes stumble{0%{transform:rotate(0)}25%{transform:rotate(-24deg) translateY(4px)}55%{transform:rotate(16deg)}80%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+.chicken.celebrate .body{animation:celebrate .5s ease-in-out infinite}
+@keyframes celebrate{0%,100%{transform:scaleX(-1) translateY(0) scale(1)}50%{transform:scaleX(-1) translateY(-18px) scale(1.12)}}
+.obstacle{position:absolute;bottom:24px;z-index:4;font-size:46px;margin-left:-23px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35));will-change:left}
+.dust{position:absolute;bottom:28px;z-index:4;font-size:22px;pointer-events:none;animation:dustfly .65s ease-out forwards}
+@keyframes dustfly{to{transform:translate(-52px,-24px) scale(1.7);opacity:0}}
+.spark{position:absolute;z-index:7;font-size:26px;pointer-events:none;animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{to{transform:translateY(-74px) scale(1.5) rotate(40deg);opacity:0}}
+.lane .prog{position:absolute;right:52px;top:7px;z-index:6;background:rgba(38,48,107,.75);color:#fff;font-weight:900;
+font-size:13px;border-radius:999px;padding:3px 11px}
+/* ===== SOAL & JAWABAN ===== */
+.timerwrap{display:flex;align-items:center;gap:10px;font-weight:900}
+.tbar{flex:1;height:16px;background:rgba(255,255,255,.72);border:3px solid #fff;border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#00c853,#aeea00);transition:width .2s linear}
+.tbar i.low{background:linear-gradient(90deg,#f44336,#ff9100)}
+.qcard{text-align:center;padding:15px}
+.qmeta{font-weight:900;color:#e65100}
+.qtext{font-size:clamp(21px,4.2vw,36px);font-weight:900;line-height:1.3;margin:7px 0;animation:qin .4s ease}
+@keyframes qin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.explain{display:none;background:#e8f5e9;border:3px dashed #43a047;border-radius:16px;padding:10px 14px;font-weight:800;margin-top:10px;text-align:left}
+.explain.on{display:block;animation:pop .3s}
+.ansgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
+.apanel{border-radius:22px;padding:10px;border:4px solid #fff;box-shadow:0 7px 0 rgba(38,48,107,.32);display:flex;flex-direction:column;gap:8px;color:#fff}
+.apanel .who{font-weight:900;text-align:center;font-size:clamp(14px,2.4vw,19px);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.abtn{flex:1;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.95);color:var(--ink);border-radius:16px;
+font-family:inherit;font-weight:900;font-size:clamp(15px,2.7vw,21px);padding:10px 6px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:.1s;word-break:break-word}
+.abtn:hover{transform:scale(1.03)}.abtn:active{transform:translateY(3px);box-shadow:none}
+.abtn .k{display:inline-block;background:var(--ink);color:#fff;border-radius:7px;padding:0 7px;margin-right:6px;font-size:.75em}
+.abtn.picked{outline:5px solid #fff176;background:#fff9c4}
+.abtn.right{background:#69f0ae!important}.abtn.wrong{background:#ff8a80!important}
+.abtn:disabled{cursor:default;opacity:.93}
+.sendbtn{border:3px solid #fff;border-radius:16px;padding:13px;font-family:inherit;font-weight:900;font-size:clamp(16px,2.8vw,22px);
+cursor:pointer;color:#fff;background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 6px 0 #1b5e20;transition:.1s}
+.sendbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #1b5e20}
+.sendbtn:disabled{opacity:.45;cursor:default}
+.jump-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jumpbtn{border:3px solid #fff;border-radius:16px;padding:12px 4px;font-family:inherit;font-weight:900;
+font-size:clamp(15px,2.6vw,20px);cursor:pointer;color:#fff;background:linear-gradient(180deg,#ffa726,#e65100);
+box-shadow:0 6px 0 #bf360c;transition:.08s}
+.jumpbtn.far{background:linear-gradient(180deg,#ab47bc,#6a1b9a);box-shadow:0 6px 0 #4a148c}
+.jumpbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #bf360c}
+.jumpbtn:disabled{opacity:.45;cursor:default}
+.apanel .status{text-align:center;font-weight:900;min-height:23px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#countdown{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(38,48,107,.45)}
+#countdown.on{display:flex}
+#countdown div{font-size:clamp(80px,22vw,200px);font-weight:900;color:#fff;text-align:center;text-shadow:0 8px 0 #e65100,0 18px 40px rgba(0,0,0,.5);animation:zoom .8s ease}
+@keyframes zoom{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:scale(1);opacity:1}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:8px}
+.pod{text-align:center;color:#fff;border:4px solid #fff;border-radius:22px 22px 0 0;padding:14px 10px;flex:1;max-width:270px;box-shadow:0 12px 24px rgba(38,48,107,.3)}
+.pod .av{font-size:70px;display:block;animation:runbob .6s infinite}
+.pod .place{font-size:40px;font-weight:900}
+table{width:100%;border-collapse:collapse;font-weight:800}
+th,td{padding:9px 8px;border-bottom:2px solid #e3e8ff;text-align:left}
+th{background:#fff3e0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);z-index:60;background:#26306b;color:#fff;font-weight:900;
+padding:13px 24px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.4);transition:.3s;max-width:92vw;text-align:center}
+#toast.on{transform:translateX(-50%)}
+.confetti{position:fixed;top:-20px;z-index:55;font-size:26px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.floatscore{position:fixed;z-index:56;font-weight:900;font-size:32px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none;animation:up 1.15s ease forwards}
+@keyframes up{to{transform:translateY(-95px) scale(1.3);opacity:0}}
+.modal{position:fixed;inset:0;z-index:58;background:rgba(38,48,107,.55);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}.modal .panel{max-width:660px;max-height:88dvh;overflow:auto;width:100%}
+.modal li{margin:7px 0 7px 20px;font-weight:700}
+@media(max-width:700px){.lane{height:96px}.chicken{width:66px;height:66px;margin-left:-33px}.chicken .body{font-size:54px}
+ .obstacle{font-size:36px}.hud{gap:6px}.ansgrid{gap:6px}.apanel{padding:7px}.abtn .k{display:none}}
+@media(orientation:portrait) and (max-width:700px){.ansgrid{grid-template-columns:1fr}
+ .apanel{flex-direction:row;flex-wrap:wrap}.apanel .who{width:100%}.abtn{flex:1 1 42%}
+ .sendbtn{flex:1 1 100%}.jump-row{flex:1 1 100%}.apanel .status{width:100%}.lane{height:88px}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+
+<section class="screen on" id="scr-menu">
+  <div class="topbar">
+    <button class="iconbtn" id="btn-guide">❓ Panduan</button>
+    <div class="row" style="gap:6px">
+      <button class="iconbtn" id="btn-music">🎵 Musik: <span id="music-state">Mati</span></button>
+      <button class="iconbtn" id="btn-sfx">🔊 Suara: <span id="sfx-state">Nyala</span></button>
+      <input type="range" id="vol" min="0" max="100" value="70" title="Volume">
+    </div>
+  </div>
+  <div class="logo"><div class="t1">🐔 BALAP AYAM CERDAS 🏁</div>
+  <div class="t2">JAWAB SOAL • AYAM MELOMPAT • MENUJU FINIS!</div></div>
+  <div class="hero-chickens"><span>🐔</span><span>🐓</span><span>🐔</span></div>
+  <div class="grid players3" id="setup-grid"></div>
+  <div class="panel">
+    <h2 class="sec">🎒 Pilih Kelas</h2>
+    <div class="row" id="class-row" style="margin-top:10px"></div>
+    <h2 class="sec" style="margin-top:14px">🎚️ Tingkat Kesulitan</h2>
+    <div class="row" id="diff-row" style="margin-top:10px"></div>
+  </div>
+  <div class="panel">
+    <h2 class="sec">📚 Mata Pelajaran</h2>
+    <div class="grid cats" id="cat-grid" style="margin-top:12px"></div>
+    <h2 class="sec" style="margin-top:16px">📦 Materi / Paket Soal</h2>
+    <div class="row" id="topic-row" style="margin-top:10px"></div>
+    <p class="sub" id="paket-info" style="margin-top:9px"></p>
+  </div>
+  <div class="row"><button class="btn big" id="btn-start">🏁 MULAI BALAPAN!</button>
+  <button class="btn purple" id="btn-report">📊 Rekor &amp; Riwayat</button></div>
+  <p class="sub" id="menu-record"></p>
+</section>
+
+<section class="screen" id="scr-arena">
+  <div class="topbar">
+    <button class="iconbtn" id="btn-pause">⏸️ Jeda</button>
+    <div class="panel" style="padding:7px 16px;border-radius:999px;font-weight:900" id="arena-title"></div>
+    <div class="row" style="gap:6px">
+      <button class="iconbtn" id="btn-restart">🔄 Ulang</button>
+      <button class="iconbtn" id="btn-quit">🏠 Menu</button>
+    </div>
+  </div>
+  <div class="hud" id="hud"></div>
+  <div id="track"></div>
+  <div class="timerwrap panel" style="padding:9px 14px">
+    <span id="round-label">Soal 1/12</span>
+    <div class="tbar"><i id="tbar-fill" style="width:100%"></i></div>
+    <span id="timer-num">⏱️ 20</span>
+  </div>
+  <div class="panel qcard">
+    <div class="qmeta" id="q-meta"></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="explain" id="q-explain"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="btn-next" style="display:none">Soal Berikutnya ➡️</button></div>
+  </div>
+  <div class="ansgrid" id="ans-grid"></div>
+</section>
+
+<section class="screen" id="scr-result">
+  <h2 class="sec" style="color:#fff;text-shadow:0 3px 0 rgba(38,48,107,.5);font-size:clamp(28px,6vw,46px)">🏆 AYAM TERCEPAT! 🏆</h2>
+  <div class="podium" id="podium"></div>
+  <div class="panel" id="result-table"></div>
+  <div class="panel" id="result-eval"></div>
+  <div class="row">
+    <button class="btn big" id="btn-again">🔄 BALAP LAGI</button>
+    <button class="btn purple" id="btn-result-report">📊 Rekor &amp; Riwayat</button>
+    <button class="btn grey" data-go="menu">🏠 Menu Utama</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-report">
+  <h2 class="sec" style="color:#fff;text-shadow:0 3px 0 rgba(38,48,107,.5);font-size:clamp(26px,5vw,42px)">📊 Rekor &amp; Riwayat Balapan</h2>
+  <div class="panel" id="report-body"></div>
+  <div class="row">
+    <button class="btn grey" data-go="menu">⬅️ Menu Utama</button>
+    <button class="btn" id="btn-clear-history" style="background:linear-gradient(180deg,#f06292,#c2185b);box-shadow:0 6px 0 #880e4f">🗑️ Hapus Riwayat</button>
+  </div>
+</section>
+</div>
+
+<div id="countdown"><div id="count-num">3</div></div>
+<div class="modal" id="modal-guide"><div class="panel">
+  <h2 class="sec">❓ Panduan Balap Ayam Cerdas</h2>
+  <ul>
+    <li>👥 Dimainkan <b>3 siswa bersamaan</b> dalam satu perangkat (HP, laptop, atau IFP).</li>
+    <li>🐔 Setiap pemain punya ayam di lintasannya: 🔵 Biru, 🔴 Merah, 🟡 Kuning.</li>
+    <li>✏️ Pilih jawaban di panel warnamu, lalu tekan <b>KIRIM JAWABAN</b>.</li>
+    <li>✅ Jawaban benar = <b>+100 poin + bonus kecepatan</b>, ayammu melompat jauh dan maju cepat!</li>
+    <li>❌ Jawaban salah = ayam tersandung dan melambat.</li>
+    <li>🪨 Rintangan datang di lintasan — tekan <b>LOMPAT</b> untuk melewatinya, <b>LOMPAT JAUH</b> (butuh energi ⚡) untuk lompatan lebih tinggi. Menabrak rintangan membuat ayam tersandung!</li>
+    <li>🏁 Ayam pertama yang mencapai garis finis menang. Jika soal habis, progres &amp; skor tertinggi yang menang.</li>
+    <li>⌨️ Keyboard — 🔵 Biru: pilih <b>Q W E R</b>, kirim <b>T</b>, lompat <b>F</b>, lompat jauh <b>G</b>.</li>
+    <li>⌨️ 🔴 Merah: pilih <b>U I O P</b>, kirim <b>Y</b>, lompat <b>.</b> (titik), lompat jauh <b>/</b>.</li>
+    <li>⌨️ 🟡 Kuning: pilih <b>Z X C V</b>, kirim <b>B</b>, lompat <b>N</b>, lompat jauh <b>M</b>.</li>
+    <li>⏸️ <b>Esc</b> untuk jeda.</li>
+  </ul>
+  <div class="row" style="margin-top:12px"><button class="btn" id="btn-guide-close">Siap Balapan! 🎉</button></div>
+</div></div>
+<div class="modal" id="modal-pause"><div class="panel" style="text-align:center">
+  <h2 class="sec">⏸️ Balapan Dijeda</h2>
+  <p class="sub" style="margin:10px 0">Ayam-ayamnya istirahat sebentar…</p>
+  <div class="row">
+    <button class="btn big" id="btn-resume">▶️ LANJUT</button>
+    <button class="btn purple" id="btn-pause-restart">🔄 Ulang</button>
+    <button class="btn grey" id="btn-pause-quit">🏠 Menu</button>
+  </div>
+</div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ================= KONFIGURASI ================= */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CATS={
+ matematika:{name:'Matematika',icon:'🔢',color:'linear-gradient(160deg,#42a5f5,#1565c0)',desc:'Hitung & logika'},
+ indonesia:{name:'Bahasa Indonesia',icon:'📖',color:'linear-gradient(160deg,#f06292,#c2185b)',desc:'Kata & kalimat'},
+ ipas:{name:'IPAS',icon:'🌿',color:'linear-gradient(160deg,#66bb6a,#2e7d32)',desc:'Alam & sains'},
+ pancasila:{name:'Pend. Pancasila',icon:'🦅',color:'linear-gradient(160deg,#ef5350,#b71c1c)',desc:'Nilai & bangsa'},
+ inggris:{name:'Bahasa Inggris',icon:'🌍',color:'linear-gradient(160deg,#ab47bc,#6a1b9a)',desc:'Vocabulary seru'},
+ umum:{name:'Pengetahuan Umum',icon:'💡',color:'linear-gradient(160deg,#ffa726,#e65100)',desc:'Fakta dunia'},
+ campuran:{name:'Campuran',icon:'🎲',color:'linear-gradient(160deg,#26c6da,#00838f)',desc:'Semua mata pelajaran'}};
+const PCOLORS=[
+ {name:'Biru',emoji:'🔵',css:'linear-gradient(160deg,#42a5f5,#1565c0)',solid:'#1e88e5',scarf:'🧣',
+  keys:['q','w','e','r'],keyLabel:'Q W E R',send:'t',jump:'f',far:'g'},
+ {name:'Merah',emoji:'🔴',css:'linear-gradient(160deg,#ef5350,#b71c1c)',solid:'#e53935',scarf:'🎀',
+  keys:['u','i','o','p'],keyLabel:'U I O P',send:'y',jump:'.',far:'/'},
+ {name:'Kuning',emoji:'🟡',css:'linear-gradient(160deg,#ffca28,#f57f17)',solid:'#f9a825',scarf:'👒',
+  keys:['z','x','c','v'],keyLabel:'Z X C V',send:'b',jump:'n',far:'m'}];
+const DIFFS=['Mudah','Sedang','Sulit'];
+const ROUNDS=12,QTIME=20,FINISH=100;
+
+/* ================= BANK SOAL =================
+Q(kategori, materi, kelasMin, kelasMax, kesulitan, soal, pilihan, indeksBenar, pembahasan) */
+const Q=(c,t,a,b,d,q,o,ans,e)=>({c,t,a,b,d,q,o,ans,e});
+const BANK=[
+// Matematika
+Q('matematika','Bangun Datar',1,3,1,'Bangun yang memiliki 3 sisi adalah …',['Segitiga','Persegi','Lingkaran','Persegi panjang'],0,'Segitiga mempunyai 3 sisi dan 3 sudut.'),
+Q('matematika','Bangun Datar',1,4,1,'Roda sepeda berbentuk …',['Segitiga','Lingkaran','Persegi','Trapesium'],1,'Roda berbentuk lingkaran agar dapat berputar dengan lancar.'),
+Q('matematika','Pengukuran',2,4,1,'1 meter sama dengan … sentimeter.',['10','100','1.000','50'],1,'1 meter = 100 sentimeter.'),
+Q('matematika','Pecahan',3,5,2,'Pecahan 1/2 dibaca …',['Satu per dua','Dua per satu','Satu dua','Setengah dua'],0,'1/2 dibaca satu per dua.'),
+Q('matematika','Pecahan',4,6,2,'Pecahan yang senilai dengan 1/2 adalah …',['2/3','2/4','3/5','1/4'],1,'2/4 dapat disederhanakan menjadi 1/2.'),
+Q('matematika','Pengukuran',3,5,2,'1 jam sama dengan … menit.',['30','60','90','100'],1,'1 jam = 60 menit.'),
+Q('matematika','Bangun Datar',4,6,2,'Keliling persegi dengan sisi 5 cm adalah … cm.',['10','15','20','25'],2,'Keliling persegi = 4 × 5 = 20 cm.'),
+Q('matematika','Bangun Datar',5,6,3,'Luas segitiga alas 10 cm dan tinggi 6 cm adalah … cm².',['16','30','60','36'],1,'Luas segitiga = ½ × 10 × 6 = 30 cm².'),
+Q('matematika','Soal Cerita',2,4,2,'24 permen dibagikan sama rata kepada 4 teman. Setiap teman mendapat … permen.',['4','5','6','8'],2,'24 : 4 = 6 permen.'),
+Q('matematika','Pengukuran',4,6,3,'1 kilometer sama dengan … meter.',['100','500','1.000','10.000'],2,'1 kilometer = 1.000 meter.'),
+Q('matematika','Bilangan',1,3,1,'Bilangan setelah 19 adalah …',['18','20','21','29'],1,'Urutan bilangan: 18, 19, 20, 21.'),
+Q('matematika','Bilangan',3,5,2,'Bilangan 15 adalah bilangan …',['Genap','Ganjil','Prima genap','Pecahan'],1,'15 tidak habis dibagi 2, jadi bilangan ganjil.'),
+// Bahasa Indonesia
+Q('indonesia','Kosakata',1,3,1,'Lawan kata "besar" adalah …',['Kecil','Tinggi','Panjang','Lebar'],0,'Antonim besar adalah kecil.'),
+Q('indonesia','Kosakata',1,3,1,'Kata yang menunjukkan nama hewan adalah …',['Meja','Kucing','Buku','Pintu'],1,'Kucing adalah nama hewan.'),
+Q('indonesia','Tanda Baca',2,4,1,'Kalimat tanya diakhiri tanda …',['Titik (.)','Koma (,)','Tanya (?)','Seru (!)'],2,'Kalimat tanya diakhiri tanda tanya (?).'),
+Q('indonesia','Sinonim & Antonim',3,5,2,'Sinonim kata "gembira" adalah …',['Sedih','Senang','Marah','Lelah'],1,'Gembira sama artinya dengan senang.'),
+Q('indonesia','Sinonim & Antonim',3,5,2,'Antonim kata "rajin" adalah …',['Pintar','Malas','Cepat','Kuat'],1,'Lawan kata rajin adalah malas.'),
+Q('indonesia','Ejaan',3,6,2,'Penulisan kata yang benar adalah …',['Apotik','Apotek','Apotikk','Apoteg'],1,'Ejaan baku yang benar adalah "apotek".'),
+Q('indonesia','Susunan Kalimat',2,4,2,'Susunan kata yang benar: "membaca – Ani – buku" menjadi …',['Buku Ani membaca','Ani membaca buku','Membaca buku Ani','Ani buku membaca'],1,'Ani (subjek) membaca (predikat) buku (objek).'),
+Q('indonesia','Kosakata',4,6,2,'Perpustakaan adalah tempat untuk …',['Berolahraga','Meminjam dan membaca buku','Memasak','Berkebun'],1,'Perpustakaan tempat menyimpan dan meminjam buku.'),
+Q('indonesia','Pemahaman Bacaan',3,6,2,'"Rudi bangun pagi lalu berangkat ke sekolah." Rudi berangkat ke …',['Pasar','Sekolah','Kebun','Pantai'],1,'Dalam kalimat disebutkan Rudi berangkat ke sekolah.'),
+Q('indonesia','Tanda Baca',4,6,3,'Tanda koma (,) digunakan untuk …',['Mengakhiri kalimat','Memisahkan unsur perincian','Menandai pertanyaan','Menandai seruan'],1,'Koma memisahkan unsur-unsur perincian.'),
+Q('indonesia','Ejaan',4,6,3,'Huruf kapital dipakai pada awal …',['Kata kerja','Kalimat dan nama orang','Semua kata','Kata sifat'],1,'Huruf kapital di awal kalimat dan nama orang/tempat.'),
+Q('indonesia','Sinonim & Antonim',5,6,3,'Sinonim kata "bahagia" adalah …',['Duka','Suka cita','Gelisah','Kecewa'],1,'Bahagia sama artinya dengan suka cita.'),
+// IPAS
+Q('ipas','Hewan & Tumbuhan',1,3,1,'Hewan berkaki empat yang suka menggonggong adalah …',['Kucing','Anjing','Ayam','Ikan'],1,'Anjing berkaki empat dan menggonggong.'),
+Q('ipas','Hewan & Tumbuhan',1,3,1,'Bagian tumbuhan yang menyerap air dari tanah adalah …',['Daun','Bunga','Akar','Buah'],2,'Akar menyerap air dan zat makanan.'),
+Q('ipas','Organ Tubuh',2,4,1,'Kita bernapas menggunakan …',['Paru-paru','Jantung','Ginjal','Hati'],0,'Paru-paru adalah organ pernapasan.'),
+Q('ipas','Hewan & Tumbuhan',2,4,2,'Hewan yang mengalami metamorfosis sempurna adalah …',['Ayam','Kupu-kupu','Kucing','Sapi'],1,'Telur → ulat → kepompong → kupu-kupu.'),
+Q('ipas','Tata Surya',3,5,2,'Planet terdekat dari Matahari adalah …',['Venus','Bumi','Merkurius','Mars'],2,'Merkurius paling dekat dengan Matahari.'),
+Q('ipas','Tata Surya',3,6,2,'Planet yang dijuluki Planet Merah adalah …',['Mars','Jupiter','Saturnus','Neptunus'],0,'Mars tampak kemerahan.'),
+Q('ipas','Energi & Lingkungan',3,5,2,'Sumber energi utama bagi bumi adalah …',['Bulan','Matahari','Api','Listrik'],1,'Matahari sumber energi utama kehidupan.'),
+Q('ipas','Energi & Lingkungan',2,5,1,'Cara menjaga kebersihan lingkungan adalah …',['Membuang sampah ke sungai','Membuang sampah pada tempatnya','Membakar hutan','Menebang semua pohon'],1,'Buang sampah pada tempatnya.'),
+Q('ipas','Organ Tubuh',4,6,2,'Organ yang memompa darah ke seluruh tubuh adalah …',['Paru-paru','Jantung','Otak','Usus'],1,'Jantung memompa darah ke seluruh tubuh.'),
+Q('ipas','Ekosistem',4,6,3,'Dalam rantai makanan, tumbuhan berperan sebagai …',['Konsumen','Produsen','Pengurai','Predator'],1,'Tumbuhan membuat makanan sendiri: produsen.'),
+Q('ipas','Fenomena Alam',4,6,2,'Perubahan wujud air menjadi uap disebut …',['Membeku','Menguap','Mencair','Mengembun'],1,'Air dipanaskan berubah menjadi uap.'),
+Q('ipas','Hewan & Tumbuhan',3,5,2,'Hewan pemakan tumbuhan disebut …',['Karnivora','Herbivora','Omnivora','Insektivora'],1,'Herbivora pemakan tumbuhan, misalnya sapi.'),
+// Pendidikan Pancasila
+Q('pancasila','Pancasila',1,4,1,'Sila pertama Pancasila berbunyi …',['Kemanusiaan yang adil dan beradab','Ketuhanan Yang Maha Esa','Persatuan Indonesia','Keadilan sosial'],1,'Sila pertama: Ketuhanan Yang Maha Esa.'),
+Q('pancasila','Lambang Negara',2,5,1,'Lambang negara Indonesia adalah …',['Garuda Pancasila','Bendera Merah Putih','Pohon Beringin','Banteng'],0,'Lambang negara adalah Garuda Pancasila.'),
+Q('pancasila','Pancasila',2,5,2,'Lambang sila ketiga Pancasila adalah …',['Bintang','Rantai','Pohon Beringin','Padi dan Kapas'],2,'Sila ketiga berlambang pohon beringin.'),
+Q('pancasila','Hak & Kewajiban',2,5,2,'Kewajiban siswa di sekolah adalah …',['Bermain sepanjang hari','Belajar dengan rajin','Tidur di kelas','Merusak fasilitas'],1,'Kewajiban siswa belajar rajin dan menaati tata tertib.'),
+Q('pancasila','Norma',3,6,2,'Menghormati orang yang lebih tua termasuk norma …',['Hukum','Kesopanan','Agama','Kesadaran'],1,'Itu termasuk norma kesopanan.'),
+Q('pancasila','Keberagaman',2,5,1,'Semboyan bangsa Indonesia adalah …',['Merdeka atau Mati','Bhinneka Tunggal Ika','Tut Wuri Handayani','Ing Ngarso Sung Tulodo'],1,'Berbeda-beda tetapi tetap satu jua.'),
+Q('pancasila','Pancasila',3,6,2,'Sila keempat Pancasila mengajarkan kita untuk …',['Beribadah','Bermusyawarah','Bekerja keras','Berbagi makanan'],1,'Sila keempat tentang permusyawaratan.'),
+Q('pancasila','Hak & Kewajiban',3,6,3,'Contoh hak anak di rumah adalah …',['Mendapat kasih sayang orang tua','Membersihkan kamar','Membantu ibu','Belajar'],0,'Kasih sayang dan perlindungan adalah hak anak.'),
+Q('pancasila','Persatuan',3,6,2,'Sikap yang mencerminkan persatuan adalah …',['Bermusuhan','Gotong royong membersihkan kelas','Memilih-milih teman','Egois'],1,'Gotong royong mencerminkan persatuan.'),
+Q('pancasila','Lambang Negara',4,6,3,'45 bulu leher Garuda melambangkan …',['Tahun kemerdekaan 1945','Tanggal 17','Bulan Agustus','Jumlah provinsi'],0,'45 melambangkan tahun 1945.'),
+// Bahasa Inggris
+Q('inggris','Colors',1,3,1,'"Red" in Indonesian means …',['Biru','Merah','Kuning','Hijau'],1,'Red artinya merah.'),
+Q('inggris','Animals',1,3,1,'"Cat" in Indonesian means …',['Anjing','Kucing','Burung','Ikan'],1,'Cat artinya kucing.'),
+Q('inggris','Numbers',1,4,1,'"Five" is the number …',['3','4','5','6'],2,'Five adalah lima (5).'),
+Q('inggris','Vocabulary',2,4,1,'"Book" in Indonesian means …',['Pensil','Buku','Meja','Tas'],1,'Book artinya buku.'),
+Q('inggris','Colors',2,4,2,'The color of the sky is …',['Green','Blue','Red','Black'],1,'Langit biru: blue.'),
+Q('inggris','Animals',2,5,2,'A "dog" can …',['Meow','Bark','Fly','Swim like a fish'],1,'Anjing menggonggong: bark.'),
+Q('inggris','Daily Activities',3,5,2,'"I wake up at five o\'clock" means …',['Saya tidur jam lima','Saya bangun jam lima','Saya makan jam lima','Saya pulang jam lima'],1,'Wake up artinya bangun tidur.'),
+Q('inggris','Numbers',3,5,2,'"Twenty" is the number …',['12','20','22','200'],1,'Twenty adalah dua puluh (20).'),
+Q('inggris','Vocabulary',3,6,2,'The opposite of "big" is …',['Tall','Small','Long','Fast'],1,'Lawan big adalah small.'),
+Q('inggris','Simple Sentences',4,6,3,'"She ___ a student." The correct word is …',['am','is','are','be'],1,'Untuk she/he/it digunakan "is".'),
+Q('inggris','Daily Activities',4,6,3,'"Breakfast" means …',['Makan malam','Makan siang','Sarapan','Tidur siang'],2,'Breakfast artinya sarapan.'),
+Q('inggris','Vocabulary',4,6,2,'"Teacher" in Indonesian means …',['Dokter','Guru','Petani','Polisi'],1,'Teacher artinya guru.'),
+// Pengetahuan Umum
+Q('umum','Geografi',2,5,1,'Ibu kota negara Indonesia adalah …',['Surabaya','Jakarta','Bandung','Medan'],1,'Ibu kota Indonesia adalah Jakarta.'),
+Q('umum','Sains',2,5,2,'Air membeku pada suhu …',['0°C','10°C','50°C','100°C'],0,'Air membeku pada 0°C.'),
+Q('umum','Budaya Indonesia',3,6,2,'Alat musik angklung berasal dari …',['Jawa Barat','Bali','Sumatra','Kalimantan'],0,'Angklung dari Jawa Barat.'),
+Q('umum','Sejarah',4,6,2,'Indonesia merdeka pada tanggal …',['17 Agustus 1945','10 November 1945','1 Juni 1945','20 Mei 1908'],0,'Proklamasi 17 Agustus 1945.'),
+Q('umum','Geografi',3,6,2,'Pulau terbesar di Indonesia adalah …',['Jawa','Kalimantan','Bali','Sulawesi'],1,'Kalimantan pulau terbesar di Indonesia.'),
+Q('umum','Teknologi',2,5,1,'Alat untuk berkomunikasi jarak jauh adalah …',['Telepon','Sendok','Saputangan','Penggaris'],0,'Telepon untuk komunikasi jarak jauh.'),
+Q('umum','Sains',3,6,3,'Gas yang kita hirup untuk bernapas adalah …',['Karbon dioksida','Oksigen','Helium','Asap'],1,'Kita menghirup oksigen.'),
+Q('umum','Budaya Indonesia',4,6,3,'Rumah adat Tongkonan berasal dari …',['Toraja','Minangkabau','Dayak','Batak'],0,'Tongkonan rumah adat Toraja.'),
+Q('umum','Geografi',4,6,3,'Gunung tertinggi di Indonesia adalah …',['Semeru','Puncak Jaya','Merapi','Rinjani'],1,'Puncak Jaya di Papua.'),
+Q('umum','Sejarah',5,6,3,'Presiden pertama Indonesia adalah …',['Soeharto','Ir. Soekarno','B.J. Habibie','Joko Widodo'],1,'Ir. Soekarno presiden pertama.'),
+Q('umum','Sains',4,6,2,'Benda langit yang mengelilingi bumi adalah …',['Matahari','Bulan','Mars','Bintang'],1,'Bulan mengorbit bumi.'),
+Q('umum','Teknologi',3,6,2,'Komputer digunakan untuk …',['Mengolah data dan informasi','Memasak nasi','Mencuci baju','Menyapu lantai'],0,'Komputer mengolah data menjadi informasi.')
+];
+
+/* ================= PENYIMPANAN ================= */
+const store={get(k,d){try{const v=localStorage.getItem('balapAyam_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('balapAyam_'+k,JSON.stringify(v))}catch(e){}}};
+let settings=Object.assign({music:false,sfx:true,vol:70,kelas:3,diff:2,cat:'campuran',topic:'semua'},
+ store.get('settings',{}));
+let savedNames=store.get('players',['Pemain 1','Pemain 2','Pemain 3']);
+let history=store.get('history',[]);
+let record=store.get('record',{score:0,name:'-'});
+function saveSettings(){store.set('settings',settings)}
+
+/* ================= AUDIO ================= */
+let AC=null,musicTimer=null,musicStep=0;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,dur,type,vol,when){if(!settings.sfx&&type!=='music')return;const ac=audio();if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(when||0);
+ o.type=type==='music'?'triangle':(type||'sine');o.frequency.value=f;
+ const v=(vol||0.16)*(settings.vol/100);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.02)}
+const sfx={
+ click:()=>tone(660,.09,'sine',.12),
+ pick:()=>tone(880,.08,'sine',.1),
+ send:()=>{tone(587,.1,'sine',.13);tone(880,.14,'sine',.13,.07)},
+ jump:()=>{tone(392,.12,'sine',.14);tone(784,.16,'sine',.14,.07)},
+ far:()=>{[392,587,880,1175].forEach((f,i)=>tone(f,.15,'sine',.15,i*.06))},
+ cluck:()=>{tone(1047,.07,'square',.06);tone(1319,.07,'square',.06,.08);tone(1047,.1,'square',.06,.16)},
+ correct:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.17,'sine',.17,i*.08));sfx.cluck()},
+ wrong:()=>{tone(196,.25,'sawtooth',.08);tone(147,.32,'sawtooth',.08,.11)},
+ crash:()=>{tone(98,.3,'sawtooth',.13);tone(73,.35,'sawtooth',.11,.08)},
+ coin:()=>{tone(988,.1,'square',.07);tone(1319,.22,'square',.07,.08)},
+ count:()=>tone(440,.18,'sine',.18),
+ go:()=>{[523,784,1047].forEach((f,i)=>tone(f,.26,'sine',.19,i*.1));sfx.cluck()},
+ win:()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,.34,'triangle',.2,i*.16))}};
+const MELODY=[523,659,784,659,587,659,523,0,587,659,784,880,784,659,587,0];
+function setMusic(on){settings.music=on;saveSettings();$('music-state').textContent=on?'Nyala':'Mati';
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+ if(on){audio();musicTimer=setInterval(()=>{const f=MELODY[musicStep++%MELODY.length];
+  if(f)tone(f,.32,'music',.065)},330)}}
+
+/* ================= STATE ================= */
+let players=savedNames.map((n,i)=>({name:n,color:PCOLORS[i]}));
+let game=null,lastMatch=null,rafId=null,lastTs=0;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');
+ clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2700)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ $('scr-'+id).classList.add('on');window.scrollTo(0,0)}
+function confetti(n){const em=['🎉','⭐','🎊','🪙','🐔','🎈','🥚'];
+ for(let i=0;i<(n||45);i++){const d=document.createElement('div');d.className='confetti';
+  d.textContent=pick(em);d.style.left=Math.random()*100+'vw';
+  d.style.animationDuration=(1.8+Math.random()*1.8)+'s';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+function floatScore(txt,x,y,color){const d=document.createElement('div');d.className='floatscore';
+ d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';if(color)d.style.color=color;
+ document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+
+/* ================= GENERATOR & PAKET SOAL ================= */
+function mathQuestion(kelas,diff,round){
+ const boost=Math.floor(round/4);
+ const maxAdd=[10,20,50,100,500,1000][kelas-1]*(diff===3?2:1);
+ const ops=['+','-'];if(kelas>=2)ops.push('×');if(kelas>=3)ops.push(':');
+ const type=pick(ops);let a,b,ans,q,topic;
+ if(type==='+'){a=rnd(2,maxAdd);b=rnd(2,maxAdd);ans=a+b;topic='Penjumlahan';q=a+' + '+b+' = ?'}
+ else if(type==='-'){a=rnd(5,maxAdd+10);b=rnd(1,a);ans=a-b;topic='Pengurangan';q=a+' − '+b+' = ?'}
+ else if(type==='×'){a=rnd(2,kelas>=5?12+boost*2:9);b=rnd(2,kelas>=4?12:9);ans=a*b;topic='Perkalian';q=a+' × '+b+' = ?'}
+ else{b=rnd(2,kelas>=5?12:9);ans=rnd(2,kelas>=5?15:10);a=b*ans;topic='Pembagian';q=a+' : '+b+' = ?'}
+ if(kelas>=5&&diff>=2&&Math.random()<0.25){
+  a=rnd(3,12);b=rnd(2,9);const c=rnd(2,20);ans=a*b+c;topic='Soal Cerita';
+  q='Ada '+a+' kandang, tiap kandang berisi '+b+' ayam. Datang lagi '+c+' ayam. Berapa semua ayam?'}
+ const opts=new Set([ans]);
+ while(opts.size<4){const v=ans+pick([-10,-5,-3,-2,-1,1,2,3,5,10]);if(v>=0)opts.add(v)}
+ return {c:'matematika',t:topic,q,o:shuffle([...opts].map(String)),ans:String(ans),
+  e:'Jawaban yang benar adalah '+ans+'.'};
+}
+function topicsFor(cat){
+ const set=new Set();
+ BANK.filter(x=>cat==='campuran'||x.c===cat).forEach(x=>set.add(x.t));
+ if(cat==='matematika'||cat==='campuran')
+  ['Penjumlahan','Pengurangan','Perkalian','Pembagian','Soal Cerita'].forEach(t=>set.add(t));
+ return [...set].sort();
+}
+function drawQuestions(count){
+ const used=new Set(),out=[];let guard=0,stall=0;
+ const cat=settings.cat,kelas=settings.kelas,diff=settings.diff,topic=settings.topic;
+ const mathTopic=['Penjumlahan','Pengurangan','Perkalian','Pembagian','Soal Cerita'].includes(topic);
+ while(out.length<count&&guard++<800){
+  let cand;
+  const wantMath=(cat==='matematika'||cat==='campuran')&&
+   (topic==='semua'?Math.random()<(cat==='matematika'?0.6:0.18):mathTopic);
+  if(wantMath){
+   cand=mathQuestion(kelas,diff,out.length);
+   if(topic!=='semua'&&cand.t!==topic&&guard<400)continue;
+  }else{
+   let pool=BANK.filter(x=>(cat==='campuran'||x.c===cat)&&(topic==='semua'||x.t===topic));
+   let fits=pool.filter(x=>kelas>=x.a&&kelas<=x.b&&Math.abs(x.d-diff)<=1);
+   if(fits.length<4||stall>70)fits=pool.filter(x=>kelas>=x.a-1&&kelas<=x.b+1);
+   if(!fits.length||stall>160)fits=pool;
+   if(!fits.length||stall>300)fits=BANK.filter(x=>cat==='campuran'||x.c===cat);
+   if(!fits.length)fits=BANK;
+   const x=pick(fits);
+   const order=shuffle(x.o.map((v,i)=>({v,ok:i===x.ans})));
+   cand={c:x.c,t:x.t,q:x.q,o:order.map(y=>y.v),ans:x.o[x.ans],e:x.e};
+  }
+  if(used.has(cand.q)){stall++;continue}
+  stall=0;used.add(cand.q);out.push(cand);
+ }
+ return out;
+}
+
+/* ================= MENU ================= */
+function buildBg(){const bg=$('bg');
+ const sun=document.createElement('div');sun.className='sun';sun.textContent='☀️';bg.appendChild(sun);
+ for(let i=0;i<5;i++){const d=document.createElement('div');d.className='cloud';d.textContent='☁️';
+  d.style.top=(3+i*8)+'%';d.style.animationDelay=(-i*6)+'s';bg.appendChild(d)}}
+function infoLine(){return 'Kelas '+settings.kelas+' • '+DIFFS[settings.diff-1]+' • '+
+ CATS[settings.cat].icon+' '+CATS[settings.cat].name+
+ (settings.topic!=='semua'?' • Paket: '+settings.topic:' • Semua Materi')}
+function buildMenu(){
+ $('setup-grid').innerHTML=players.map((p,i)=>
+  '<div class="pcard" style="background:'+p.color.css+'"><h3>'+p.color.emoji+' PLAYER '+(i+1)+
+  ' — Ayam '+p.color.name+'</h3><span class="chick">🐔</span>'+
+  '<input id="name-'+i+'" maxlength="14" value="'+esc(p.name)+'" placeholder="Nama pemain '+(i+1)+'">'+
+  '<div class="keys">⌨️ Pilih <b>'+p.color.keyLabel+'</b> • Kirim <b>'+p.color.send.toUpperCase()+
+  '</b><br>🦘 Lompat <b>'+p.color.jump.toUpperCase()+'</b> • Lompat Jauh <b>'+p.color.far.toUpperCase()+
+  '</b><br>📱 atau sentuh panel '+p.color.name.toLowerCase()+'</div></div>').join('');
+ $('class-row').innerHTML=[1,2,3,4,5,6].map(k=>
+  '<button class="chip'+(settings.kelas===k?' sel':'')+'" data-kelas="'+k+'">Kelas '+k+'</button>').join('');
+ $('diff-row').innerHTML=DIFFS.map((d,i)=>
+  '<button class="chip'+(settings.diff===i+1?' sel':'')+'" data-diff="'+(i+1)+'">'+
+  ['😊','😎','🔥'][i]+' '+d+'</button>').join('');
+ $('cat-grid').innerHTML=Object.entries(CATS).map(([k,c])=>
+  '<button class="cat'+(settings.cat===k?' sel':'')+'" data-cat="'+k+'" style="background:'+c.color+'">'+
+  '<span class="ic">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.desc+'</small></button>').join('');
+ const topics=topicsFor(settings.cat);
+ if(settings.topic!=='semua'&&!topics.includes(settings.topic))settings.topic='semua';
+ $('topic-row').innerHTML='<button class="chip'+(settings.topic==='semua'?' sel':'')+
+  '" data-topic="semua">📦 Semua Materi</button>'+
+  topics.map(t=>'<button class="chip'+(settings.topic===t?' sel':'')+'" data-topic="'+esc(t)+'">'+esc(t)+'</button>').join('');
+ const poolCount=BANK.filter(x=>(settings.cat==='campuran'||x.c===settings.cat)&&
+  (settings.topic==='semua'||x.t===settings.topic)).length;
+ $('paket-info').textContent='🏁 '+infoLine()+' — '+ROUNDS+' soal balapan'+
+  (poolCount?' • '+poolCount+' soal kurasi di paket ini':'')+
+  ((settings.cat==='matematika'||settings.cat==='campuran')?' + soal hitungan otomatis':'');
+ $('menu-record').textContent=record.score>0
+  ?'🏆 Rekor tertinggi: '+record.score+' poin oleh '+record.name+' • '+history.length+' balapan tercatat'
+  :'🌟 Belum ada rekor — jadilah ayam tercepat pertama!';
+ $('music-state').textContent=settings.music?'Nyala':'Mati';
+ $('sfx-state').textContent=settings.sfx?'Nyala':'Mati';
+ $('vol').value=settings.vol;
+ document.querySelectorAll('[data-kelas]').forEach(b=>b.onclick=()=>{
+  settings.kelas=+b.dataset.kelas;saveSettings();sfx.click();buildMenu()});
+ document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{
+  settings.diff=+b.dataset.diff;saveSettings();sfx.click();buildMenu()});
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+  settings.cat=b.dataset.cat;settings.topic='semua';saveSettings();sfx.click();buildMenu()});
+ document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{
+  settings.topic=b.dataset.topic;saveSettings();sfx.click();buildMenu()});
+}
+function syncNames(){players.forEach((p,i)=>{const inp=$('name-'+i);
+  if(inp)p.name=inp.value.trim()||('Pemain '+(i+1))});
+ store.set('players',players.map(p=>p.name))}
+
+/* ================= MESIN BALAPAN ================= */
+function startMatch(){
+ syncNames();
+ game={rounds:drawQuestions(ROUNDS),idx:0,paused:false,revealed:false,finished:false,
+  timeLeft:QTIME,timeTotal:QTIME,timer:null,
+  p:players.map(p=>({name:p.name,score:0,correct:0,wrong:0,combo:0,bestCombo:0,
+   progress:0,display:0,energy:60,stars:0,coins:0,picked:null,locked:null,lockTime:0,
+   jumpY:0,jumpV:0,airborne:false,obstacle:null,obTimer:2+Math.random()*3,dustT:0,topics:{}}))};
+ $('arena-title').textContent='🐔 Balap Ayam Cerdas • '+infoLine();
+ buildTrack();show('arena');renderHud();
+ countdown(()=>{nextRound();startLoop()});
+}
+function countdown(done){
+ const cd=$('countdown'),num=$('count-num');cd.classList.add('on');
+ const seq=['3','2','1','GO! 🏁'];let n=0;
+ const step=()=>{num.textContent=seq[n];num.style.animation='none';void num.offsetWidth;
+  num.style.animation='';if(n<3)sfx.count();else sfx.go();n++;
+  if(n<seq.length)setTimeout(step,720);
+  else setTimeout(()=>{cd.classList.remove('on');done()},640)};
+ step();
+}
+function buildTrack(){
+ const scenery=['🌳 🌻 🌳','🌲 🪵 🌲','🌴 🌺 🌴'];
+ $('track').innerHTML=game.p.map((p,i)=>
+  '<div class="lane" id="lane-'+i+'">'+
+  '<div class="scenery" style="animation-delay:'+(-i*2.3)+'s">'+scenery[i]+'</div>'+
+  '<div class="grass"></div><div class="ground"></div>'+
+  '<div class="finish"></div><div class="finish-flag">🏁</div>'+
+  '<div class="tag" style="background:'+PCOLORS[i].solid+'">'+PCOLORS[i].emoji+' '+esc(p.name)+'</div>'+
+  '<div class="prog" id="prog-'+i+'">0%</div>'+
+  '<div class="chicken running" id="chicken-'+i+'" style="left:6%">'+
+  '<span class="body">🐓</span>'+
+  '</div></div>').join('');
+}
+function renderHud(){
+ if(!game)return;
+ const order=[...game.p].sort((a,b)=>b.progress-a.progress||b.score-a.score);
+ $('hud').innerHTML=game.p.map((p,i)=>{
+  const rank=order.indexOf(p);
+  return '<div class="hcard" style="background:'+PCOLORS[i].css+'">'+
+   '<div class="rank">'+['👑','#2','#3'][rank]+'</div>'+
+   '<div class="nm">🐔 '+esc(p.name)+'</div>'+
+   '<div class="sc">'+p.score+' <small style="font-size:.45em">poin</small></div>'+
+   '<div class="meta">🏁 '+Math.round(p.progress)+'% ⚡'+Math.round(p.energy)+
+   (p.combo>=2?' 🔥Combo ×'+p.combo:'')+' ⭐'+p.stars+' 🪙'+p.coins+'</div>'+
+   '<div class="bar"><i style="width:'+clamp(p.progress,0,100)+'%"></i></div></div>'}).join('');
+}
+function nextRound(){
+ if(!game||game.finished)return;
+ if(game.idx>=game.rounds.length)return finishMatch();
+ const r=game.rounds[game.idx];
+ game.revealed=false;game.timeLeft=QTIME;game.timeTotal=QTIME;
+ game.p.forEach(p=>{p.picked=null;p.locked=null});
+ $('round-label').textContent='Soal '+(game.idx+1)+'/'+game.rounds.length;
+ $('q-meta').textContent=CATS[r.c].icon+' '+CATS[r.c].name+' • Paket: '+r.t;
+ const qt=$('q-text');qt.textContent=r.q;qt.style.animation='none';void qt.offsetWidth;qt.style.animation='';
+ $('q-explain').className='explain';$('q-explain').innerHTML='';
+ $('btn-next').style.display='none';
+ renderAnswers();renderHud();startTimer();
+}
+function renderAnswers(){
+ const r=game.rounds[game.idx];
+ $('ans-grid').innerHTML=game.p.map((p,i)=>{
+  const btns=r.o.map((o,bi)=>'<button class="abtn" data-ans="'+i+':'+bi+'">'+
+   '<span class="k">'+PCOLORS[i].keys[bi].toUpperCase()+'</span>'+esc(o)+'</button>').join('');
+  return '<div class="apanel" style="background:'+PCOLORS[i].css+'">'+
+   '<div class="who">🐔 '+esc(p.name)+' <small>('+PCOLORS[i].keyLabel+')</small></div>'+btns+
+   '<button class="sendbtn" data-send="'+i+'" disabled>📨 KIRIM JAWABAN <small>('+PCOLORS[i].send.toUpperCase()+')</small></button>'+
+   '<div class="jump-row">'+
+   '<button class="jumpbtn" data-jump="'+i+'">🦘 LOMPAT <small>('+PCOLORS[i].jump.toUpperCase()+')</small></button>'+
+   '<button class="jumpbtn far" data-far="'+i+'">🚀 LOMPAT JAUH ⚡30 <small>('+PCOLORS[i].far.toUpperCase()+')</small></button>'+
+   '</div><div class="status" id="status-'+i+'">Pilih jawabanmu!</div></div>';
+ }).join('');
+ document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{
+  const[i,bi]=b.dataset.ans.split(':').map(Number);pickAnswer(i,bi)});
+ document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>sendAnswer(+b.dataset.send));
+ document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>doJump(+b.dataset.jump,false));
+ document.querySelectorAll('[data-far]').forEach(b=>b.onclick=()=>doJump(+b.dataset.far,true));
+}
+function pickAnswer(i,bi){
+ if(!game||game.paused||game.revealed||game.finished)return;
+ const p=game.p[i];if(p.locked!==null)return;
+ p.picked=bi;sfx.pick();
+ document.querySelectorAll('[data-ans^="'+i+':"]').forEach(b=>
+  b.classList.toggle('picked',+b.dataset.ans.split(':')[1]===bi));
+ const send=document.querySelector('[data-send="'+i+'"]');
+ if(send)send.disabled=false;
+ $('status-'+i).textContent='👆 Terpilih — tekan KIRIM JAWABAN!';
+}
+function sendAnswer(i){
+ if(!game||game.paused||game.revealed||game.finished)return;
+ const p=game.p[i],r=game.rounds[game.idx];
+ if(p.locked!==null||p.picked===null)return;
+ p.locked=r.o[p.picked];p.lockTime=game.timeLeft;sfx.send();
+ document.querySelectorAll('[data-ans^="'+i+':"]').forEach(b=>b.disabled=true);
+ const send=document.querySelector('[data-send="'+i+'"]');
+ if(send){send.disabled=true;send.textContent='✅ TERKIRIM!'}
+ $('status-'+i).textContent='📨 Jawaban terkunci! Ayam bersiap…';
+ hop(i,290);
+ if(game.p.every(x=>x.locked!==null))reveal();
+}
+function startTimer(){
+ clearInterval(game.timer);updateTimerBar();
+ game.timer=setInterval(()=>{
+  if(!game||game.paused||game.revealed||game.finished)return;
+  game.timeLeft-=0.1;updateTimerBar();
+  if(game.timeLeft<=0){game.timeLeft=0;reveal()}
+ },100);
+}
+function updateTimerBar(){
+ const pct=clamp(game.timeLeft/game.timeTotal*100,0,100);
+ const f=$('tbar-fill');f.style.width=pct+'%';f.className=pct<30?'low':'';
+ $('timer-num').textContent='⏱️ '+Math.ceil(game.timeLeft);
+}
+function reveal(){
+ if(!game||game.revealed||game.finished)return;
+ game.revealed=true;clearInterval(game.timer);
+ const r=game.rounds[game.idx];let anyRight=false,finisher=null;
+ game.p.forEach((p,i)=>{
+  const ok=p.locked!==null&&String(p.locked)===String(r.ans);
+  const tk=CATS[r.c].name+' • '+r.t;
+  if(!p.topics[tk])p.topics[tk]={right:0,wrong:0};
+  if(ok){
+   anyRight=true;p.correct++;p.combo++;p.bestCombo=Math.max(p.bestCombo,p.combo);
+   const speed=Math.round(50*(p.lockTime||0)/game.timeTotal);
+   const comboBonus=p.combo>=2?(p.combo-1)*20:0;
+   const pts=100+speed+comboBonus;
+   p.score+=pts;p.coins+=5;p.energy=clamp(p.energy+25,0,100);
+   if(p.combo>0&&p.combo%3===0)p.stars++;
+   p.progress=clamp(p.progress+7+speed/12,0,FINISH);
+   p.topics[tk].right++;
+   $('status-'+i).textContent='🎉 Benar! +'+pts+' — ayam melompat jauh!';
+   bigJump(i);sparks(i);
+   const lane=$('lane-'+i);
+   if(lane){const rc=lane.getBoundingClientRect();
+    floatScore('+'+pts,rc.left+rc.width*(0.06+p.progress*0.008),rc.top,'#fff176')}
+   if(p.progress>=FINISH&&!finisher)finisher=p;
+  }else{
+   p.wrong++;p.combo=0;p.energy=clamp(p.energy-15,0,100);
+   p.progress=clamp(p.progress-2,0,FINISH);
+   p.topics[tk].wrong++;
+   $('status-'+i).textContent=p.locked===null?'⏰ Waktu habis! Ayam berhenti…':'😢 Salah — ayam tersandung!';
+   stumble(i);
+  }
+  document.querySelectorAll('[data-ans^="'+i+':"]').forEach(b=>{
+   b.disabled=true;
+   const val=r.o[+b.dataset.ans.split(':')[1]];
+   if(String(val)===String(r.ans))b.classList.add('right');
+   else if(p.locked!==null&&String(val)===String(p.locked))b.classList.add('wrong');
+  });
+  const send=document.querySelector('[data-send="'+i+'"]');if(send)send.disabled=true;
+ });
+ if(anyRight){sfx.correct();sfx.coin()}else sfx.wrong();
+ const ex=$('q-explain');
+ ex.innerHTML='💡 <b>Pembahasan:</b> '+esc(r.e)+'<br>✅ Jawaban benar: <b>'+esc(r.ans)+'</b>';
+ ex.className='explain on';
+ renderHud();
+ const last=game.idx>=game.rounds.length-1;
+ if(finisher){
+  $('btn-next').textContent='🏁 '+finisher.name+' FINIS! Lihat Hasil 🏆';
+  confetti(50);sfx.win();
+ }else $('btn-next').textContent=last?'🏆 Lihat Hasil!':'Soal Berikutnya ➡️';
+ $('btn-next').style.display='';
+}
+
+/* ================= ANIMASI AYAM & RINTANGAN ================= */
+function chickenX(p){return 6+clamp(p.display,0,100)*0.84} // persen lebar lintasan
+function hop(i,power){const p=game&&game.p[i];if(!p||p.airborne)return;
+ p.airborne=true;p.jumpV=power||400}
+function bigJump(i){const p=game&&game.p[i];if(!p)return;
+ p.airborne=true;p.jumpV=Math.max(p.jumpV,470)}
+function doJump(i,far){
+ if(!game||game.paused||game.finished)return;
+ const p=game.p[i];
+ if(p.airborne)return;
+ if(far){
+  if(p.energy<30){toast('⚡ Energi '+p.name+' kurang untuk LOMPAT JAUH! Jawab benar untuk mengisi energi.');
+   $('status-'+i).textContent='⚡ Energi kurang!';return}
+  p.energy-=30;p.airborne=true;p.jumpV=500;sfx.far();
+  p.progress=clamp(p.progress+1,0,FINISH);
+ }else{p.airborne=true;p.jumpV=430;sfx.jump()}
+ sparks(i,far?7:3);renderHud();
+}
+function stumble(i){
+ const el=$('chicken-'+i);if(!el)return;
+ el.classList.remove('stumble');void el.offsetWidth;el.classList.add('stumble');
+ setTimeout(()=>el.classList.remove('stumble'),720);
+}
+function sparks(i,n){
+ const lane=$('lane-'+i),p=game&&game.p[i];if(!lane||!p)return;
+ const em=['⭐','✨','🪙','💨','🥚'];
+ for(let k=0;k<(n||6);k++){const d=document.createElement('div');d.className='spark';
+  d.textContent=pick(em);d.style.left=(chickenX(p)+rnd(-3,3))+'%';
+  d.style.bottom=(52+rnd(0,26))+'px';d.style.animationDelay=(k*0.05)+'s';
+  lane.appendChild(d);setTimeout(()=>d.remove(),1100)}
+}
+function spawnObstacle(i){
+ const lane=$('lane-'+i),p=game.p[i];if(!lane)return;
+ const el=document.createElement('div');el.className='obstacle';
+ el.textContent=pick(['🪨','🚧','🪵','🌵']);
+ const x=Math.min(97,chickenX(p)+42);
+ el.style.left=x+'%';lane.appendChild(el);
+ p.obstacle={el,x,passed:false};
+}
+function startLoop(){
+ cancelAnimationFrame(rafId);lastTs=performance.now();
+ const step=ts=>{
+  if(!game||game.finished)return;
+  const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  if(!game.paused)updateRace(dt);
+  rafId=requestAnimationFrame(step);
+ };
+ rafId=requestAnimationFrame(step);
+}
+function updateRace(dt){
+ game.p.forEach((p,i)=>{
+  // progres tampil mengejar progres target (ayam berlari halus)
+  const diff=p.progress-p.display;
+  p.display+=clamp(diff,-26*dt,26*dt);
+  if(Math.abs(diff)<0.05)p.display=p.progress;
+  // fisika lompat
+  if(p.airborne){
+   p.jumpY+=p.jumpV*dt;p.jumpV-=1750*dt;
+   if(p.jumpY<=0){p.jumpY=0;p.jumpV=0;p.airborne=false;dust(i,4)}
+  }
+  const el=$('chicken-'+i);
+  if(el){
+   el.style.left=chickenX(p)+'%';
+   el.style.transform='translateY('+(-p.jumpY)+'px)';
+   el.classList.toggle('running',!p.airborne);
+  }
+  const prog=$('prog-'+i);
+  if(prog)prog.textContent=Math.round(p.progress)+'%';
+  // debu saat berlari
+  p.dustT-=dt;
+  if(p.dustT<=0&&!p.airborne){dust(i,1);p.dustT=0.28+Math.random()*0.25}
+  // rintangan
+  if(!p.obstacle){
+   p.obTimer-=dt;
+   if(p.obTimer<=0&&p.progress<92)spawnObstacle(i);
+  }else{
+   const ob=p.obstacle;
+   ob.x-=30*dt;ob.el.style.left=ob.x+'%';
+   const cx=chickenX(p);
+   if(!ob.passed&&ob.x<=cx+2){
+    ob.passed=true;
+    if(p.jumpY>34){ // berhasil melompati
+     p.score+=25;p.coins+=2;p.energy=clamp(p.energy+8,0,100);
+     p.progress=clamp(p.progress+1,0,FINISH);
+     sparks(i,5);sfx.coin();
+     const lane=$('lane-'+i);
+     if(lane){const rc=lane.getBoundingClientRect();
+      floatScore('+25 🦘',rc.left+rc.width*cx/100,rc.top+8,'#b9f6ca')}
+     renderHud();
+    }else{ // menabrak
+     p.progress=clamp(p.progress-2.5,0,FINISH);p.combo=0;
+     p.energy=clamp(p.energy-10,0,100);
+     stumble(i);sfx.crash();
+     $('status-'+i).textContent='💥 Ayam menabrak rintangan! Lompat ya!';
+     renderHud();
+    }
+   }
+   if(ob.x<-6){ob.el.remove();p.obstacle=null;p.obTimer=2.6+Math.random()*3.2}
+  }
+ });
+}
+function dust(i,n){
+ const lane=$('lane-'+i),p=game&&game.p[i];if(!lane||!p)return;
+ for(let k=0;k<(n||1);k++){const d=document.createElement('div');d.className='dust';
+  d.textContent='💨';d.style.left=(chickenX(p)-3)+'%';
+  lane.appendChild(d);setTimeout(()=>d.remove(),700)}
+}
+
+/* ================= HASIL & LAPORAN ================= */
+function finishMatch(){
+ if(!game||game.finished)return;
+ game.finished=true;clearInterval(game.timer);cancelAnimationFrame(rafId);
+ const ranked=[...game.p].sort((a,b)=>b.progress-a.progress||b.score-a.score||b.correct-a.correct);
+ const winner=ranked[0];
+ game.p.forEach(p=>{
+  if(p===winner){p.stars+=3;p.coins+=20}
+  if(p.score>record.score)record={score:p.score,name:p.name};
+ });
+ store.set('record',record);
+ lastMatch={date:new Date().toISOString(),kelas:settings.kelas,diff:DIFFS[settings.diff-1],
+  cat:CATS[settings.cat].name,topic:settings.topic==='semua'?'Semua Materi':settings.topic,
+  winner:winner.name,
+  players:game.p.map(p=>({name:p.name,score:p.score,progress:Math.round(p.progress),
+   correct:p.correct,wrong:p.wrong,stars:p.stars,coins:p.coins,bestCombo:p.bestCombo,topics:p.topics}))};
+ history.unshift(lastMatch);history=history.slice(0,30);store.set('history',history);
+ const order=[ranked[1],ranked[0],ranked[2]],heights=[118,178,94];
+ $('podium').innerHTML=order.map((p,i)=>{
+  const pi=game.p.indexOf(p);
+  return '<div class="pod" style="background:'+PCOLORS[pi].css+';min-height:'+heights[i]+'px">'+
+   '<span class="av">🐔</span><div class="place">'+['🥈','🥇','🥉'][i]+'</div>'+
+   '<b>'+esc(p.name)+'</b><br>🏁 '+Math.round(p.progress)+'% • '+p.score+' poin<br>⭐'+p.stars+' 🪙'+p.coins+'</div>'}).join('');
+ $('result-table').innerHTML='<h2 class="sec">📋 Statistik Balapan</h2><table><tr><th>Pemain</th><th>Progres</th><th>Skor</th><th>✅ Benar</th><th>❌ Salah</th><th>Akurasi</th><th>🔥 Combo</th></tr>'+
+  ranked.map(p=>{const tot=p.correct+p.wrong;
+   return '<tr><td>🐔 <b>'+esc(p.name)+'</b></td><td>'+Math.round(p.progress)+'%</td><td>'+p.score+
+   '</td><td>'+p.correct+'</td><td>'+p.wrong+'</td><td>'+(tot?Math.round(p.correct/tot*100):0)+
+   '%</td><td>×'+p.bestCombo+'</td></tr>'}).join('')+'</table>';
+ $('result-eval').innerHTML='<h2 class="sec">🎓 Evaluasi Belajar</h2>'+game.p.map(p=>{
+  const mastered=Object.entries(p.topics).filter(([,v])=>v.right>0&&v.wrong===0).map(([k])=>k);
+  const review=Object.entries(p.topics).filter(([,v])=>v.wrong>0).map(([k])=>k);
+  return '<p style="margin:8px 0">🐔 <b>'+esc(p.name)+'</b> — '+
+   (mastered.length?'🌟 Sudah dikuasai: '+esc(mastered.join(', '))+'. ':'')+
+   (review.length?'📖 Perlu dipelajari lagi: '+esc(review.join(', '))+'.':'💪 Semua materi terjawab dengan baik!')+'</p>'}).join('');
+ show('result');sfx.win();confetti(70);
+ toast('🏆 Ayam tercepat: '+winner.name+' ('+Math.round(winner.progress)+'% • '+winner.score+' poin)!');
+ game=null;buildMenu();
+}
+function buildReport(){
+ const el=$('report-body');
+ if(!history.length){
+  el.innerHTML='<h2 class="sec">🌱 Belum ada balapan</h2><p class="sub" style="margin-top:8px">Selesaikan balapan pertamamu, rekor dan riwayat akan muncul di sini!</p>';
+  return;
+ }
+ let html='<h2 class="sec">🏆 Rekor Tertinggi: '+record.score+' poin ('+esc(record.name)+')</h2>';
+ if(lastMatch){
+  html+='<h2 class="sec" style="margin-top:16px">📚 Balapan Terakhir — '+esc(lastMatch.cat)+' • '+esc(lastMatch.topic)+'</h2>'+
+   lastMatch.players.map(p=>{
+    const mastered=Object.entries(p.topics).filter(([,v])=>v.right>0&&v.wrong===0).map(([k])=>k);
+    const review=Object.entries(p.topics).filter(([,v])=>v.wrong>0).map(([k])=>k);
+    const tot=p.correct+p.wrong;
+    return '<p style="margin:8px 0">🐔 <b>'+esc(p.name)+'</b> • 🏁 '+p.progress+'% • Akurasi '+
+     (tot?Math.round(p.correct/tot*100):0)+'% ('+p.correct+' benar, '+p.wrong+' salah)<br>'+
+     (mastered.length?'🌟 Dikuasai: '+esc(mastered.join(', '))+'<br>':'')+
+     (review.length?'📖 Pelajari lagi: '+esc(review.join(', ')):'💪 Tidak ada materi yang perlu diulang!')+'</p>'}).join('');
+ }
+ html+='<h2 class="sec" style="margin-top:16px">🕘 Riwayat Balapan</h2><table><tr><th>Tanggal</th><th>Kelas</th><th>Paket</th><th>Juara</th><th>Hasil</th></tr>'+
+  history.slice(0,10).map(h=>'<tr><td>'+new Date(h.date).toLocaleDateString('id-ID')+'</td><td>'+
+   h.kelas+' ('+esc(h.diff)+')</td><td>'+esc(h.cat)+' • '+esc(h.topic)+'</td><td>🏆 '+esc(h.winner)+
+   '</td><td>'+h.players.map(p=>'🐔 '+esc(p.name)+': '+p.progress+'%/'+p.score).join(' • ')+'</td></tr>').join('')+'</table>';
+ el.innerHTML=html;
+}
+
+/* ================= KEJADIAN ================= */
+$('btn-start').onclick=()=>{audio();sfx.click();startMatch()};
+$('btn-again').onclick=()=>{sfx.click();startMatch()};
+$('btn-report').onclick=()=>{sfx.click();buildReport();show('report')};
+$('btn-result-report').onclick=()=>{sfx.click();buildReport();show('report')};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();buildMenu();show('menu')});
+$('btn-guide').onclick=()=>{sfx.click();$('modal-guide').classList.add('on')};
+$('btn-guide-close').onclick=()=>{sfx.click();$('modal-guide').classList.remove('on')};
+$('btn-music').onclick=()=>setMusic(!settings.music);
+$('btn-sfx').onclick=()=>{settings.sfx=!settings.sfx;saveSettings();
+ $('sfx-state').textContent=settings.sfx?'Nyala':'Mati';if(settings.sfx)sfx.click();
+ toast(settings.sfx?'🔊 Efek suara nyala':'🔇 Efek suara mati')};
+$('vol').oninput=e=>{settings.vol=+e.target.value;saveSettings()};
+$('btn-next').onclick=()=>{sfx.click();if(!game)return;
+ if(game.p.some(p=>p.progress>=FINISH)||game.idx>=game.rounds.length-1)finishMatch();
+ else{game.idx++;nextRound()}};
+function pauseGame(on){if(!game||game.finished)return;game.paused=on;
+ $('modal-pause').classList.toggle('on',on)}
+$('btn-pause').onclick=()=>{sfx.click();pauseGame(true)};
+$('btn-resume').onclick=()=>{sfx.click();pauseGame(false)};
+function stopRace(){if(game)clearInterval(game.timer);cancelAnimationFrame(rafId);game=null}
+function quitToMenu(){stopRace();$('modal-pause').classList.remove('on');buildMenu();show('menu')}
+$('btn-quit').onclick=()=>{sfx.click();quitToMenu()};
+$('btn-pause-quit').onclick=()=>{sfx.click();quitToMenu()};
+$('btn-restart').onclick=()=>{sfx.click();stopRace();startMatch()};
+$('btn-pause-restart').onclick=()=>{sfx.click();$('modal-pause').classList.remove('on');
+ stopRace();startMatch()};
+$('btn-clear-history').onclick=()=>{
+ if(confirm('Hapus semua riwayat dan rekor balapan? Tindakan ini tidak bisa dibatalkan.')){
+  history=[];record={score:0,name:'-'};lastMatch=null;
+  store.set('history',history);store.set('record',record);
+  buildReport();buildMenu();toast('🗑️ Riwayat berhasil dihapus.')}};
+
+/* Keyboard 3 pemain — tidak bertabrakan:
+   Biru QWER/T/F/G • Merah UIOP/Y/./slash • Kuning ZXCV/B/N/M • Esc jeda */
+document.addEventListener('keydown',e=>{
+ const tag=(e.target.tagName||'').toLowerCase();
+ if(tag==='input'||tag==='textarea')return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'&&game&&$('scr-arena').classList.contains('on')){
+  pauseGame(!game.paused);return}
+ if(!game||game.paused||game.finished)return;
+ for(let i=0;i<3;i++){
+  const c=PCOLORS[i],bi=c.keys.indexOf(k);
+  if(bi>=0){pickAnswer(i,bi);e.preventDefault();return}
+  if(k===c.send){sendAnswer(i);e.preventDefault();return}
+  if(k===c.jump){doJump(i,false);e.preventDefault();return}
+  if(k===c.far){doJump(i,true);e.preventDefault();return}
+ }
+});
+
+/* ================= MULAI ================= */
+buildBg();buildMenu();
+if(settings.music){
+ document.addEventListener('pointerdown',function once(){setMusic(true);
+  document.removeEventListener('pointerdown',once)},{once:true})}
+</script>
+</body>
+</html>
