@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BALAP AYAM CERDAS — Game Edukasi 3 Pemain</title>
 <meta name="description" content="Game balap ayam edukasi untuk 3 siswa bersamaan, kelas 1-6 SD. Jawab soal, ayam melompat dan berlari menuju finis!">
 <style>
@@ -159,6 +162,67 @@ padding:13px 24px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.4);tran
 @media(orientation:portrait) and (max-width:700px){.ansgrid{grid-template-columns:1fr}
  .apanel{flex-direction:row;flex-wrap:wrap}.apanel .who{width:100%}.abtn{flex:1 1 42%}
  .sendbtn{flex:1 1 100%}.jump-row{flex:1 1 100%}.apanel .status{width:100%}.lane{height:88px}}
+
+/* ===== LAYAR PENUH IFP ===== */
+.btn.fullscreen{background:linear-gradient(180deg,#29b6f6,#0277bd);box-shadow:0 8px 0 #01579b,0 16px 26px rgba(0,0,0,.3)}
+.iconbtn.fullscreen{background:linear-gradient(180deg,#29b6f6,#0277bd);color:#fff;font-size:clamp(16px,2.2vw,22px);padding:10px 18px;border-radius:18px}
+html:fullscreen,html:-webkit-full-screen{background:#81d4fa}
+html:fullscreen body,html:-webkit-full-screen body{width:100vw;height:100dvh}
+body.playing{overflow:hidden;height:100dvh;width:100vw;position:fixed;inset:0}
+body.playing #app{max-width:none;width:100vw;height:100dvh;min-height:0;margin:0;
+ padding:clamp(5px,1vmin,14px);overflow:hidden}
+body.playing #scr-arena{height:100%;min-height:0;gap:clamp(5px,1dvh,12px);overflow:hidden}
+body.playing .topbar{flex:0 0 auto;flex-wrap:nowrap}
+body.playing .iconbtn{padding:clamp(7px,1.2dvh,13px) clamp(10px,1.6vw,20px);font-size:clamp(15px,2vw,21px)}
+body.playing #arena-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,2vw,21px)}
+body.playing .hud{flex:0 0 auto;gap:clamp(5px,1vw,12px)}
+body.playing .hcard{padding:clamp(4px,.8dvh,9px) clamp(8px,1.2vw,14px)}
+body.playing .hcard .sc{font-size:clamp(18px,3.4dvh,32px)}
+body.playing .hcard .meta{font-size:clamp(11px,1.7dvh,15px)}
+body.playing .bar{height:clamp(6px,1dvh,11px);margin-top:3px}
+body.playing #track{flex:.82 1 0;min-height:132px;display:flex;flex-direction:column}
+body.playing .lane{flex:1 1 0;height:auto;min-height:0}
+body.playing .chicken{bottom:clamp(14px,2.6dvh,28px)}
+body.playing .timerwrap{flex:0 0 auto;padding:clamp(5px,.9dvh,10px) 14px!important;font-size:clamp(14px,2.1dvh,20px)}
+body.playing .qcard{flex:0 1 auto;padding:clamp(7px,1.3dvh,15px);overflow:hidden}
+body.playing .qmeta{font-size:clamp(12px,1.9dvh,17px)}
+body.playing .qtext{font-size:clamp(19px,3.6dvh,38px);margin:3px 0}
+body.playing .explain{padding:7px 12px;margin-top:6px;font-size:clamp(12px,1.9dvh,17px)}
+body.playing .ansgrid{flex:1.45 1 0;min-height:0;gap:clamp(5px,1vw,12px)}
+body.playing .apanel{min-height:0;gap:clamp(4px,.8dvh,9px);padding:clamp(6px,1dvh,12px)}
+body.playing .apanel .who{font-size:clamp(14px,2.3dvh,21px)}
+body.playing .abtn{min-height:clamp(42px,6.2dvh,78px);font-size:clamp(15px,2.6dvh,24px);padding:6px}
+body.playing .sendbtn{flex:0 0 auto;min-height:clamp(44px,5.7dvh,72px);font-size:clamp(16px,2.7dvh,24px);padding:8px}
+body.playing .jumpbtn{min-height:clamp(42px,5.3dvh,68px);font-size:clamp(15px,2.5dvh,22px);padding:7px 4px}
+body.playing .apanel .status{min-height:clamp(17px,2.5dvh,25px);font-size:clamp(12px,1.9dvh,17px)}
+
+
+body.playing .chicken{width:min(74px,10dvh);height:min(74px,10dvh);margin-left:calc(min(74px,10dvh)/-2);bottom:12px}
+body.playing .chicken .body{font-size:min(58px,7.8dvh)}
+body.playing .obstacle{font-size:min(42px,5.8dvh);bottom:12px}
+body.playing:has(.explain.on) #track{flex:.48 1 0;min-height:108px}
+body.playing:has(.explain.on) .qtext{font-size:clamp(17px,3dvh,30px)}
+@media(min-width:701px){
+ body.playing .apanel{display:grid;grid-template-columns:1fr 1fr;align-content:stretch}
+ body.playing .apanel .who,body.playing .sendbtn,body.playing .jump-row,body.playing .apanel .status{grid-column:1/-1}
+ body.playing .abtn{min-height:clamp(44px,5.7dvh,72px)}
+}
+@media(max-height:760px){
+ body.playing .chicken{width:64px;height:64px;margin-left:-32px}
+ body.playing .chicken .body{font-size:52px}
+ body.playing .obstacle{font-size:34px}
+ body.playing .lane .scenery{font-size:24px;bottom:30px}
+}
+@media(orientation:portrait) and (max-width:700px){
+ body.playing #track{flex:.75 1 0;min-height:132px}
+ body.playing .ansgrid{flex:1.8 1 0}
+ body.playing .apanel{gap:4px;padding:6px}
+ body.playing .abtn{flex:1 1 42%;min-height:36px;font-size:14px;padding:4px}
+ body.playing .sendbtn{min-height:40px;font-size:15px;padding:5px}
+ body.playing .jumpbtn{min-height:38px;font-size:14px;padding:5px 2px}
+ body.playing .qtext{font-size:clamp(16px,2.7dvh,22px)}
+ body.playing .hcard .meta{display:none}
+}
 </style>
 </head>
 <body>
@@ -192,6 +256,7 @@ padding:13px 24px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.4);tran
     <p class="sub" id="paket-info" style="margin-top:9px"></p>
   </div>
   <div class="row"><button class="btn big" id="btn-start">🏁 MULAI BALAPAN!</button>
+  <button class="btn big fullscreen" id="btn-fullscreen-menu" type="button">⛶ LAYAR PENUH</button>
   <button class="btn purple" id="btn-report">📊 Rekor &amp; Riwayat</button></div>
   <p class="sub" id="menu-record"></p>
 </section>
@@ -201,6 +266,7 @@ padding:13px 24px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.4);tran
     <button class="iconbtn" id="btn-pause">⏸️ Jeda</button>
     <div class="panel" style="padding:7px 16px;border-radius:999px;font-weight:900" id="arena-title"></div>
     <div class="row" style="gap:6px">
+      <button class="iconbtn fullscreen" id="btn-fullscreen-arena" type="button">⛶ LAYAR PENUH</button>
       <button class="iconbtn" id="btn-restart">🔄 Ulang</button>
       <button class="iconbtn" id="btn-quit">🏠 Menu</button>
     </div>
@@ -425,7 +491,8 @@ let players=savedNames.map((n,i)=>({name:n,color:PCOLORS[i]}));
 let game=null,lastMatch=null,rafId=null,lastTs=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2700)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+function show(id){document.body.classList.toggle('playing',id==='arena');
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
  $('scr-'+id).classList.add('on');window.scrollTo(0,0)}
 function confetti(n){const em=['🎉','⭐','🎊','🪙','🐔','🎈','🥚'];
  for(let i=0;i<(n||45);i++){const d=document.createElement('div');d.className='confetti';
@@ -878,9 +945,61 @@ function buildReport(){
  el.innerHTML=html;
 }
 
+
+/* ================= LAYAR PENUH IFP ================= */
+function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function updateFullscreenButtons(){
+ const on=!!fsElement(),label=on?'⛶ KELUAR LAYAR PENUH':'⛶ LAYAR PENUH';
+ document.body.classList.toggle('is-fullscreen',on);
+ ['btn-fullscreen-menu','btn-fullscreen-arena'].forEach(id=>{
+  const b=$(id);if(b){b.textContent=label;b.setAttribute('aria-pressed',on?'true':'false')}});
+}
+function requestFullscreenSafe(){
+ const el=document.documentElement;
+ const req=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(!req)return Promise.reject(new Error('fullscreen tidak didukung'));
+ try{
+  const r=req.call(el,{navigationUI:'hide'});
+  return (r&&r.catch)?r.catch(()=>req.call(el)):Promise.resolve(r);
+ }catch(e){
+  try{return Promise.resolve(req.call(el))}catch(e2){return Promise.reject(e2)}
+ }
+}
+function enterFullscreen(){
+ if(fsElement()){updateFullscreenButtons();return Promise.resolve(true)}
+ return requestFullscreenSafe().then(()=>{
+  updateFullscreenButtons();
+  if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(()=>{});
+  return true;
+ }).catch(()=>{
+  updateFullscreenButtons();
+  toast('⛶ Layar penuh ditolak browser — permainan tetap memenuhi seluruh layar. Ketuk LAYAR PENUH untuk mencoba lagi.');
+  return false;
+ });
+}
+function toggleFullscreen(){
+ audio();sfx.click();
+ if(fsElement()){
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(exit){const r=exit.call(document);if(r&&r.catch)r.catch(()=>{})}
+  setTimeout(updateFullscreenButtons,80);
+ }else enterFullscreen();
+}
+document.addEventListener('fullscreenchange',()=>{
+ updateFullscreenButtons();
+ if(!fsElement()&&document.body.classList.contains('playing'))
+  toast('⛶ Keluar layar penuh — ketuk tombol LAYAR PENUH di atas untuk masuk lagi.');
+});
+document.addEventListener('webkitfullscreenchange',updateFullscreenButtons);
+window.addEventListener('resize',updateFullscreenButtons);
+
 /* ================= KEJADIAN ================= */
-$('btn-start').onclick=()=>{audio();sfx.click();startMatch()};
-$('btn-again').onclick=()=>{sfx.click();startMatch()};
+$('btn-fullscreen-menu').onclick=toggleFullscreen;
+$('btn-fullscreen-arena').onclick=toggleFullscreen;
+updateFullscreenButtons();
+$('btn-start').onclick=()=>{audio();sfx.click();enterFullscreen();startMatch()};
+$('btn-again').onclick=()=>{audio();sfx.click();enterFullscreen();startMatch()};
 $('btn-report').onclick=()=>{sfx.click();buildReport();show('report')};
 $('btn-result-report').onclick=()=>{sfx.click();buildReport();show('report')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();buildMenu();show('menu')});
@@ -902,7 +1021,7 @@ function stopRace(){if(game)clearInterval(game.timer);cancelAnimationFrame(rafId
 function quitToMenu(){stopRace();$('modal-pause').classList.remove('on');buildMenu();show('menu')}
 $('btn-quit').onclick=()=>{sfx.click();quitToMenu()};
 $('btn-pause-quit').onclick=()=>{sfx.click();quitToMenu()};
-$('btn-restart').onclick=()=>{sfx.click();stopRace();startMatch()};
+$('btn-restart').onclick=()=>{sfx.click();enterFullscreen();stopRace();startMatch()};
 $('btn-pause-restart').onclick=()=>{sfx.click();$('modal-pause').classList.remove('on');
  stopRace();startMatch()};
 $('btn-clear-history').onclick=()=>{
